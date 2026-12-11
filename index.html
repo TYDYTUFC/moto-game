@@ -481,4 +481,219 @@ function drawRoadGame(){
   const sx = W/2; const sy = H - 60;
   const tilt = (inputLeft ? -0.2 : 0) + (inputRight ? 0.2 : 0);
   ctx.save(); ctx.translate(sx, sy); ctx.rotate(tilt);
-  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(0, 20
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(0, 20, 18, 30, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#999'; ctx.fillRect(-25, 10, 10, 25);
+  ctx.fillStyle = '#ff0000'; ctx.beginPath(); ctx.arc(0, -5, 6, 0, 7); ctx.fill();
+  ctx.fillStyle = currentBike.color; ctx.beginPath(); ctx.roundRect(-18, -35, 36, 25, 8); ctx.fill();
+  ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.roundRect(-15, -65, 30, 35, 10); ctx.fill();
+  ctx.fillStyle = '#e8e8e8'; ctx.beginPath(); ctx.arc(0, -75, 14, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2b2b2b'; ctx.fillRect(-30, -50, 10, 20); ctx.fillRect(20, -50, 10, 20);
+  ctx.restore();
+
+  for(const p of popups){ 
+    ctx.globalAlpha = p.life; ctx.fillStyle = '#ffd75e'; ctx.font = 'bold 30px system-ui'; ctx.textAlign = 'center'; 
+    ctx.fillText(p.text, p.x, p.y); 
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ================= UI ================= */
+function drawGameUI(){
+  if(currentMap.type === 'side'){
+    btnBrake.x = 80; btnBrake.y = H - 80;
+    btnGas.x = W - 80; btnGas.y = H - 80;
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = inputBrake ? '#ff5a3c' : '#333';
+    ctx.beginPath(); ctx.arc(btnBrake.x, btnBrake.y, btnBrake.r, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('ТОРМОЗ', btnBrake.x, btnBrake.y);
+    ctx.fillStyle = inputGas ? '#4ade80' : '#333';
+    ctx.beginPath(); ctx.arc(btnGas.x, btnGas.y, btnGas.r, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText('ГАЗ', btnGas.x, btnGas.y);
+    ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
+  } else {
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = inputLeft ? '#4ade80' : '#333';
+    ctx.beginPath(); ctx.arc(80, H - 80, 60, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 40px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('←', 80, H - 80);
+    ctx.fillStyle = inputRight ? '#4ade80' : '#333';
+    ctx.beginPath(); ctx.arc(W - 80, H - 80, 60, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText('→', W - 80, H - 80);
+    ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'left';
+  if(isRatingMode){
+    ctx.fillStyle = '#ffd700';
+    ctx.fillText('РЕЙТИНГ: ' + distance + ' м', 20, 40);
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillText('🪙 ' + Math.floor(coinsThisRun), 20, 70);
+  } else {
+    ctx.fillText('ОЧКИ: ' + score, 20, 40);
+    ctx.fillText('🪙 ' + Math.floor(coinsThisRun), 20, 70);
+  }
+  ctx.textAlign = 'right'; 
+  if(currentMap.type === 'side') ctx.fillText(Math.round(Math.abs(bike.vx)*7) + ' км/ч', W - 20, 40);
+  else ctx.fillText(Math.round(road.speed * 15) + ' км/ч', W - 20, 40);
+}
+
+/* ================= МЕНЮ ================= */
+function drawMenu(){
+  ctx.fillStyle = '#1a1a24'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 42px system-ui';
+  ctx.fillText('MOTO HILLS', W/2, H/2 - 100);
+
+  drawButton('СВОБОДНАЯ ЕЗДА', W/2-100, H/2-20, 200, 40, '#4ade80');
+  drawButton('РЕЙТИНГ (СЛУЧ. КАРТА)', W/2-100, H/2+40, 200, 40, '#f59e0b');
+  drawButton('МАГАЗИН', W/2-150, H/2+100, 140, 40, '#3b82f6');
+  drawButton('ЛИДЕРЫ', W/2+10, H/2+100, 140, 40, '#6b7280');
+  drawButton('КАРТА: ' + currentMap.name.toUpperCase(), W-200, H-60, 180, 40, '#6b7280');
+  
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffd700'; ctx.font = 'bold 20px system-ui';
+  ctx.fillText('🪙 ' + save.coins, 30, 40);
+
+  // Окно с наградой
+  if(save.pendingReward > 0){
+    ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 30px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('НАГРАДА ЗА ПРОШЛЫЙ МЕСЯЦ!', W/2, H/2 - 50);
+    ctx.fillStyle = '#ffd700'; ctx.font = 'bold 40px system-ui';
+    ctx.fillText('+ ' + save.pendingReward + ' 🪙', W/2, H/2);
+    drawButton('ЗАБРАТЬ', W/2-100, H/2+50, 200, 50, '#4ade80');
+  }
+}
+
+function drawShop(){
+  ctx.fillStyle = '#1a1a24'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 30px system-ui';
+  ctx.fillText('МАГАЗИН', W/2, 60);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffd700'; ctx.font = 'bold 20px system-ui';
+  ctx.fillText('🪙 ' + save.coins, 30, 40);
+  drawButton('НАЗАД', 20, 20, 100, 40, '#6b7280');
+
+  BIKES.forEach((b, i) => {
+    const by = 120 + i * 70;
+    ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.roundRect(W/2-200, by-20, 400, 60, 10); ctx.fill();
+    ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(W/2-160, by+10, 15, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '18px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(b.name, W/2-120, by+15);
+    if(save.unlocked.includes(b.id)){
+      if(save.selectedBike === b.id) drawButton('ВЫБРАН', W/2+50, by, 100, 40, '#4ade80');
+      else drawButton('ВЫБРАТЬ', W/2+50, by, 100, 40, '#3b82f6');
+    } else {
+      drawButton(b.price + ' 🪙', W/2+50, by, 100, 40, save.coins >= b.price ? '#f59e0b' : '#4b5563');
+    }
+  });
+}
+
+function drawLeaderboard(){
+  ctx.fillStyle = '#1a1a24'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 30px system-ui';
+  ctx.fillText('ЛИЧНЫЕ РЕКОРДЫ', W/2, 60);
+  drawButton('НАЗАД', 20, 20, 100, 40, '#6b7280');
+
+  ctx.textAlign = 'left'; ctx.font = '20px system-ui';
+  ctx.fillText('Холмы / Пустыня / Ночь:', W/2-200, 140);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#ffd700'; ctx.font = 'bold 20px system-ui';
+  ctx.fillText(save.best + ' очков', W/2+150, 140);
+
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '20px system-ui';
+  ctx.fillText('Режим Трасса (Вид сзади):', W/2-200, 190);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#ffd700'; ctx.font = 'bold 20px system-ui';
+  ctx.fillText(save.bestRoad + ' очков', W/2+150, 190);
+
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '20px system-ui';
+  ctx.fillText('Рейтинг (Дистанция):', W/2-200, 240);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#ffd700'; ctx.font = 'bold 20px system-ui';
+  ctx.fillText(save.ratingBest + ' метров', W/2+150, 240);
+}
+
+function drawMapSelect(){
+  ctx.fillStyle = '#1a1a24'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 30px system-ui';
+  ctx.fillText('ВЫБОР РЕЖИМА / КАРТЫ', W/2, 50);
+  drawButton('НАЗАД', 20, 20, 100, 40, '#6b7280');
+
+  MAPS.forEach((m, i) => {
+    const by = 100 + i * 60;
+    ctx.fillStyle = save.selectedMap === m.id ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.1)';
+    ctx.beginPath(); ctx.roundRect(W/2-180, by-20, 360, 50, 10); ctx.fill();
+    ctx.fillStyle = m.type === 'road' ? '#ffd700' : m.sky[2]; 
+    ctx.beginPath(); ctx.arc(W/2-140, by+5, 15, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '16px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(m.name, W/2-110, by+10);
+    
+    if(save.selectedMap === m.id) drawButton('ВЫБРАНА', W/2+60, by-15, 100, 40, '#4ade80');
+    else drawButton('ВЫБРАТЬ', W/2+60, by-15, 100, 40, '#3b82f6');
+  });
+}
+
+function drawRatingLeaderboard(){
+  ctx.fillStyle = '#1a1a24'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 30px system-ui';
+  ctx.fillText('РЕЙТИНГ (МЕСЯЦ)', W/2, 50);
+  drawButton('НАЗАД', 20, 20, 100, 40, '#6b7280');
+
+  ctx.font = '16px system-ui';
+  ctx.fillStyle = '#aaa';
+  ctx.fillText('Призы в конце месяца:', W/2, 90);
+  ctx.fillStyle = '#ffd700';
+  ctx.fillText('1 место: 30 000 🪙 | 2 место: 20 000 🪙 | 3 место: 10 000 🪙', W/2, 115);
+
+  mockRatingScores.forEach((p, i) => {
+    if(i > 9) return; // Топ 10
+    const y = 150 + i * 40;
+    const isTop3 = i < 3;
+    
+    ctx.fillStyle = p.isPlayer ? 'rgba(74, 222, 128, 0.2)' : 'rgba(255,255,255,0.05)';
+    ctx.beginPath(); ctx.roundRect(W/2-250, y-20, 500, 35, 5); ctx.fill();
+
+    ctx.fillStyle = isTop3 ? '#ffd700' : '#fff';
+    ctx.font = p.isPlayer ? 'bold 18px system-ui' : '18px system-ui';
+    ctx.textAlign = 'left';
+    ctx.fillText((i+1) + '. ' + p.name, W/2-230, y);
+    
+    ctx.textAlign = 'right';
+    ctx.fillText(p.score + ' м', W/2+230, y);
+  });
+
+  // Если игрок не в топ-10, показываем его отдельно
+  const playerIndex = mockRatingScores.findIndex(p => p.isPlayer);
+  if(playerIndex >= 10) {
+    const y = 150 + 10 * 40 + 20;
+    ctx.fillStyle = '#4ade80';
+    ctx.font = 'bold 18px system-ui';
+    ctx.textAlign = 'left';
+    ctx.fillText((playerIndex+1) + '. ВЫ (Ваш результат)', W/2-230, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(save.ratingBest + ' м', W/2+230, y);
+  }
+}
+
+function drawButton(text, x, y, w, h, color){
+  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + w/2, y + h/2);
+  ctx.textBaseline = 'alphabetic';
+}
+
+/* ================= ЦИКЛ ================= */
+let last = performance.now();
+function loop(t){
+  let dt = Math.min(2.5, (t - last) / 16.667);
+  last = t;
+  
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if(screen === 'GAME' && shake > 0.5) ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
+
+  if(screen === 'GAME') update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
